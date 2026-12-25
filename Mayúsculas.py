@@ -4,53 +4,87 @@ import ctypes
 def capslock_activado():
     return bool(ctypes.windll.user32.GetKeyState(0x14) & 1)
 
-def actualizar():
-    if capslock_activado():
-        if not ventana.winfo_viewable():
-            ventana.deiconify()
-        etiqueta.config(
-            text="Teclado en mayúsculas",
-            bg="#B52A29",
-            fg="white"
-        )
-    else:
-        ventana.withdraw()
+def tecla_activada(codigo):
+    return bool(ctypes.windll.user32.GetKeyState(codigo) & 1)
 
+def actualizar():
+       
+    # BLOQUEO MAYÚSCULAS
+    if tecla_activada(0x14):
+        etiqueta_mayus.config(text="Teclado en mayúsculas", bg="#7030A0", fg="white")
+    else:
+        etiqueta_mayus.config(text="Teclado en minúsculas", bg="#2660AA", fg="white")
     ventana.after(200, actualizar)
 
 
 # Crear ventana
 ventana = tk.Tk()
 
-# Siempre visible y sin bordes
+# Siempre visible
 ventana.attributes("-topmost", True)
+
+# Sin bordes
 ventana.overrideredirect(True)
 
 # Dimensiones
 ancho = 210
-alto = 30
+alto_indicador = 30
+alto_total = alto_indicador
 
 # Obtener resolución
 pantalla_ancho = ventana.winfo_screenwidth()
 pantalla_alto = ventana.winfo_screenheight()
+    
+# Mantener el indicador de mayúsculas en su posición original
+x = pantalla_ancho - ancho - 30
+y = pantalla_alto - alto_indicador - 95 - alto_indicador
 
-# Posición inferior derecha
+ventana.geometry(f"{ancho}x{alto_total}+{x}+{y}")
+
+# Indicador mayúsculas (ABAJO)
+etiqueta_mayus = tk.Label(ventana, font=("Arial", 9, "bold"), fg="white")
+etiqueta_mayus.pack(fill="both", expand=True)
+
+# Iniciar
+actualizar()
+
+ventana.mainloop()
+def actualizar():
+    if capslock_activado():
+        etiqueta.config(text="Teclado en mayúsculas", bg="#B52A29", fg="white")
+        ventana.configure(bg="#C62828")
+    else:
+        etiqueta.config(text="Teclado en minúsculas", bg="#2E7D32", fg="white") 
+        ventana.configure(bg="#2E7D32")
+    ventana.after(200, actualizar)
+
+# Crear ventana
+ventana = tk.Tk()
+
+# Siempre visible
+ventana.attributes("-topmost", True)
+
+# Sin bordes
+ventana.overrideredirect(True)
+
+# Dimensiones del indicador
+ancho = 170
+alto = 30
+
+# Obtener resolución de pantalla
+pantalla_ancho = ventana.winfo_screenwidth()
+pantalla_alto = ventana.winfo_screenheight()
+
+# Posicionar en esquina inferior derecha
 x = pantalla_ancho - ancho - 30
 y = pantalla_alto - alto - 95
 
 ventana.geometry(f"{ancho}x{alto}+{x}+{y}")
 
 # Etiqueta
-etiqueta = tk.Label(
-    ventana,
-    text="Teclado en mayúsculas",
-    font=("Arial", 9, "bold"),
-    bg="#B52A29",
-    fg="white"
-)
-etiqueta.pack(fill="both", expand=True)
+etiqueta = tk.Label(ventana, font=("Arial", 9, "bold"), fg="white")
+etiqueta.pack(expand=True, fill="both")
 
 # Iniciar actualización
 actualizar()
-
 ventana.mainloop()
